@@ -1,0 +1,26 @@
+database:
+  host: "localhost"
+  port: 3306
+  name: "erp_analytics_db"
+  username: "root"
+  password: "Omjai@1928"
+
+storage:
+  capacity_limit_mb: 500.0
+
+subsystems:
+  finance:
+    active: true
+    data_source: "data/finance_records.csv"
+  hr:
+    active: true
+    data_source: "data/employee_data.json"
+  inventory:
+    active: true
+    data_source: "data/inventory.xml"
+  crm:
+    active: true
+    data_source: "api/crm_endpoint"
+  sales:
+    active: true
+    data_source: "api/sales_endpoint"

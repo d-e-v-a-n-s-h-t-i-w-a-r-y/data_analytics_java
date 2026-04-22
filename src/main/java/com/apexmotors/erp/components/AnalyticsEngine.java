@@ -9,7 +9,7 @@ public class AnalyticsEngine {
     private static final Logger logger = Logger.getLogger("erp_analytics.analytics");
 
     public static Map<String, Object> computeKpis(Map<String, Object> summaries) {
-        Map<String, Object> kpis = new HashMap<>();
+        Map<String, Object> kpis = new HashMap<>(summaries);
 
         double revenue = (double) summaries.getOrDefault("total_revenue", 0.0);
         double expenses = (double) summaries.getOrDefault("total_expenses", 0.0);

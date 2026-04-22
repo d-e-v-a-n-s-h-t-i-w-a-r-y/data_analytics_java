@@ -14,6 +14,7 @@ public class KpiCardPanel extends JPanel {
         
         // Subtle background tint of the accent color
         setBackground(new Color(accentColor.getRed(), accentColor.getGreen(), accentColor.getBlue(), 30));
+        setOpaque(false); // Important for transparent backgrounds in Swing
         
         // Add a colorful top border and a compound edge border
         setBorder(BorderFactory.createCompoundBorder(
@@ -38,5 +39,16 @@ public class KpiCardPanel extends JPanel {
 
     public void setValue(String value) {
         valueLabel.setText(value);
+    }
+
+    public void setTitle(String title) {
+        titleLabel.setText(title.toUpperCase());
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        g.setColor(getBackground());
+        g.fillRect(0, 0, getWidth(), getHeight());
+        super.paintComponent(g);
     }
 }

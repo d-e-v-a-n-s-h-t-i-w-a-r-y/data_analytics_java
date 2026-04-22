@@ -6,6 +6,8 @@ import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
+import com.itextpdf.io.image.ImageDataFactory;
+import com.itextpdf.layout.element.Image;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -53,6 +55,21 @@ public class ReportGenerator {
                 }
             }
             document.add(table);
+            
+            // 2. Generate and Embed Charts
+            Dashboard.render(kpis, outputDir);
+            
+            String[] chartFiles = {"sales_by_region.png", "customers_by_segment.png", "revenue_trend.png"};
+            for (String chartFile : chartFiles) {
+                File imgFile = new File(outputDir + "/" + chartFile);
+                if (imgFile.exists()) {
+                    Image img = new Image(ImageDataFactory.create(imgFile.getAbsolutePath()));
+                    img.setAutoScale(true);
+                    document.add(new Paragraph("\n"));
+                    document.add(img);
+                }
+            }
+
             document.close();
             logger.info("PDF report written to " + pdfPath);
         } catch (Exception e) {

@@ -24,17 +24,19 @@ public class DataStorage {
     }
 
     public static DataStorage getStorage(String configPath, String baseDir) {
+        Map<String, Object> dbCfg;
+        double limitMb;
         Yaml yaml = new Yaml();
         try (InputStream inputStream = new FileInputStream(baseDir + "/" + configPath)) {
             Map<String, Object> config = yaml.load(inputStream);
-            Map<String, Object> dbCfg = (Map<String, Object>) config.get("database");
+            dbCfg = (Map<String, Object>) config.get("database");
             Map<String, Object> storageCfg = (Map<String, Object>) config.get("storage");
-            double limitMb = storageCfg != null && storageCfg.containsKey("capacity_limit_mb") 
+            limitMb = storageCfg != null && storageCfg.containsKey("capacity_limit_mb") 
                     ? ((Number) storageCfg.get("capacity_limit_mb")).doubleValue() : 100.0;
-            return new DataStorage(dbCfg, limitMb);
         } catch (Exception e) {
-            throw new RuntimeException("Failed to load config for storage", e);
+            throw new RuntimeException("Failed to load config for storage: " + e.getMessage(), e);
         }
+        return new DataStorage(dbCfg, limitMb);
     }
 
     public String getDbName() {
@@ -43,7 +45,7 @@ public class DataStorage {
 
     private Connection connect() {
         try {
-            String url = String.format("jdbc:mysql://%s:%s/%s", 
+            String url = String.format("jdbc:mysql://%s:%s/%s?createDatabaseIfNotExist=true", 
                 dbConfig.get("host"), dbConfig.get("port"), dbConfig.get("name"));
             return DriverManager.getConnection(url, (String) dbConfig.get("username"), (String) dbConfig.get("password"));
         } catch (SQLException e) {
@@ -132,6 +134,14 @@ public class DataStorage {
             logger.warning("Query failed: " + sql + " | Error: " + e.getMessage());
         }
         return results;
+    }
+
+    public void executeUpdate(String sql) {
+        try (Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate(sql);
+        } catch (SQLException e) {
+            logger.warning("Execute update failed: " + sql + " | Error: " + e.getMessage());
+        }
     }
 
     public void close() {
